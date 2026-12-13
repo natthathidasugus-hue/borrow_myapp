@@ -1,553 +1,725 @@
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ระบบยืม-คืนอุปกรณ์กีฬา</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบยืม-คืนอุปกรณ์กีฬา</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<style>
+* {
+    box-sizing: border-box;
+}
 
+body {
+    margin: 0;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+h1 {
+    text-align: center;
+    color: #1d4ed8;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.07);
+}
+
+h2 {
+    margin-top: 0;
+    font-size: 20px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 16px;
+}
+
+input:focus {
+    outline: none;
+    border-color: #2563eb;
+}
+
+.error-text {
+    color: #dc2626;
+    font-size: 13px;
+    margin-top: 5px;
+    display: block;
+}
+
+button {
+    border: none;
+    padding: 10px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+    margin: 3px;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.btn-primary {
+    background: #2563eb;
+    color: white;
+}
+
+.btn-refresh {
+    background: #0f766e;
+    color: white;
+}
+
+.btn-return {
+    background: #16a34a;
+    color: white;
+}
+
+.btn-borrow {
+    background: #f59e0b;
+    color: white;
+}
+
+.btn-delete {
+    background: #dc2626;
+    color: white;
+}
+
+.message {
+    padding: 12px;
+    border-radius: 7px;
+    margin-bottom: 15px;
+    display: none;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.success {
+    background: #dcfce7;
+    color: #166534;
+    display: block;
+}
+
+.error {
+    background: #fee2e2;
+    color: #991b1b;
+    display: block;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: center;
+}
+
+th {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.status-borrowed {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-returned {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.empty {
+    text-align: center;
+    padding: 25px;
+    color: #64748b;
+}
+
+.loading {
+    text-align: center;
+    padding: 20px;
+    color: #2563eb;
+}
+
+@media(max-width:600px) {
     body {
-      margin: 0;
-      padding: 20px;
-      font-family: Arial, sans-serif;
-      background: #f1f5f9;
-      color: #1e293b;
+        padding: 10px;
     }
 
-    .container {
-      max-width: 1000px;
-      margin: 25px auto;
-      background: white;
-      padding: 25px;
-      border-radius: 14px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    .card {
+        padding: 15px;
     }
 
     h1 {
-      text-align: center;
-      color: #166534;
-      margin-bottom: 25px;
-    }
-
-    h2 {
-      color: #166534;
-      font-size: 20px;
-      margin-top: 10px;
-    }
-
-    .form-group {
-      margin-bottom: 15px;
-    }
-
-    label {
-      display: block;
-      margin-bottom: 7px;
-      font-weight: bold;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 16px;
+        font-size: 23px;
     }
 
     button {
-      border: none;
-      border-radius: 8px;
-      padding: 10px 16px;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: bold;
+        padding: 9px 11px;
     }
-
-    .save-btn {
-      width: 100%;
-      padding: 13px;
-      background: #16a34a;
-      color: white;
-      font-size: 16px;
-    }
-
-    .save-btn:hover {
-      background: #15803d;
-    }
-
-    .refresh-btn {
-      background: #2563eb;
-      color: white;
-      margin-bottom: 15px;
-    }
-
-    .delete-btn {
-      background: #dc2626;
-      color: white;
-      padding: 7px 10px;
-    }
-
-    .status-select {
-      min-width: 120px;
-      padding: 8px;
-    }
-
-    .message {
-      margin: 12px 0;
-      padding: 12px;
-      border-radius: 8px;
-      display: none;
-    }
-
-    .success {
-      display: block;
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    .error {
-      display: block;
-      background: #fee2e2;
-      color: #991b1b;
-    }
-
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-      min-width: 650px;
-    }
-
-    th, td {
-      padding: 12px;
-      border-bottom: 1px solid #e2e8f0;
-      text-align: center;
-    }
-
-    th {
-      background: #166534;
-      color: white;
-    }
-
-    tr:hover {
-      background: #f8fafc;
-    }
-
-    .borrowed {
-      color: #b45309;
-      font-weight: bold;
-    }
-
-    .returned {
-      color: #15803d;
-      font-weight: bold;
-    }
-
-    .empty {
-      text-align: center;
-      color: #64748b;
-      padding: 25px;
-    }
-
-    @media (max-width: 600px) {
-      body {
-        padding: 10px;
-      }
-
-      .container {
-        padding: 16px;
-        margin: 10px auto;
-      }
-
-      h1 {
-        font-size: 22px;
-      }
-    }
-  </style>
+}
+</style>
 </head>
 
 <body>
 
 <div class="container">
 
-  <h1>🏀 ระบบยืม-คืนอุปกรณ์กีฬา</h1>
+    <h1>🏅 ระบบยืม-คืนอุปกรณ์กีฬา</h1>
 
-  <h2>📝 แบบฟอร์มบันทึกการยืม</h2>
+    <!-- ฟอร์มเพิ่มรายการ -->
+    <div class="card">
 
-  <form id="borrowForm">
+        <h2>📝 บันทึกการยืมอุปกรณ์</h2>
 
-    <div class="form-group">
-      <label for="item">ชื่ออุปกรณ์กีฬา</label>
-      <input
-        type="text"
-        id="item"
-        placeholder="เช่น ลูกฟุตบอล ลูกบาสเกตบอล"
-        required
-      >
+        <div id="message" class="message"></div>
+
+        <form id="borrowForm">
+
+            <div class="form-group">
+                <label for="item">ชื่ออุปกรณ์กีฬา</label>
+                <input
+                    type="text"
+                    id="item"
+                    placeholder="เช่น ลูกฟุตบอล"
+                >
+                <span id="itemError" class="error-text"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="borrower">ชื่อผู้ยืม</label>
+                <input
+                    type="text"
+                    id="borrower"
+                    placeholder="กรอกชื่อ-นามสกุล"
+                >
+                <span id="borrowerError" class="error-text"></span>
+            </div>
+
+            <button type="submit" class="btn-primary" id="saveBtn">
+                💾 บันทึกข้อมูล
+            </button>
+
+        </form>
     </div>
 
-    <div class="form-group">
-      <label for="borrower">ชื่อผู้ยืม</label>
-      <input
-        type="text"
-        id="borrower"
-        placeholder="กรอกชื่อ-นามสกุล"
-        required
-      >
+    <!-- ตารางรายการ -->
+    <div class="card">
+
+        <h2>📋 รายการยืม-คืนอุปกรณ์กีฬา</h2>
+
+        <button class="btn-refresh" onclick="loadData()">
+            🔄 รีเฟรชข้อมูล
+        </button>
+
+        <div id="tableArea" class="loading">
+            กำลังโหลดข้อมูล...
+        </div>
+
     </div>
-
-    <button type="submit" class="save-btn" id="saveBtn">
-      บันทึกข้อมูลการยืม
-    </button>
-
-  </form>
-
-  <div id="message" class="message"></div>
-
-  <hr style="margin: 25px 0; border: 0; border-top: 1px solid #e2e8f0;">
-
-  <h2>📋 รายการยืม-คืนอุปกรณ์กีฬา</h2>
-
-  <button class="refresh-btn" onclick="loadData()">
-    ↻ โหลดข้อมูลใหม่
-  </button>
-
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>ลำดับ</th>
-          <th>ชื่ออุปกรณ์</th>
-          <th>ชื่อผู้ยืม</th>
-          <th>วันที่ยืม</th>
-          <th>สถานะ</th>
-          <th>จัดการ</th>
-        </tr>
-      </thead>
-
-      <tbody id="borrowTable">
-        <tr>
-          <td colspan="6">กำลังโหลดข้อมูล...</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
 
 </div>
 
 <script>
-  // ==============================
-  // ตั้งค่า Supabase
-  // ==============================
 
-  const SUPABASE_URL =
-    "https://omhmxlxkknsjtlrnqwmz.supabase.co";
+// ===================================
+// SUPABASE CONFIGURATION
+// ===================================
 
-  const SUPABASE_KEY =
-    "sb_publishable_3WUHHct3Cvdhj81dt8MTBw_5NXrsYUg";
+const SUPABASE_URL =
+"https://vwxthkqmnhilunzcvlxt.supabase.co";
 
-  const TABLE = "borrow";
+const SUPABASE_KEY =
+"sb_publishable_RXgURgBQbkNjeOp3vsv-1Q_sv4XUVIc";
 
-  const API_URL =
-    `${SUPABASE_URL}/rest/v1/${TABLE}`;
+const TABLE_NAME = "borrow";
 
-  // ==============================
-  // ฟังก์ชันเรียก Supabase
-  // ==============================
+const API_URL =
+`${SUPABASE_URL}/rest/v1/${TABLE_NAME}`;
 
-  async function apiRequest(url, options = {}) {
-    const response = await fetch(url, {
-      ...options,
-      headers: {
+
+// ===================================
+// HTTP HEADERS
+// ===================================
+
+function getHeaders(extra = {}) {
+    return {
         "apikey": SUPABASE_KEY,
-        "Authorization": `Bearer ${SUPABASE_KEY}`,
         "Content-Type": "application/json",
-        "Accept": "application/json",
-        ...options.headers
-      }
-    });
+        ...extra
+    };
+}
 
-    const responseText = await response.text();
 
-    if (!response.ok) {
-      throw new Error(
-        `HTTP ${response.status}: ${responseText || response.statusText}`
-      );
-    }
+// ===================================
+// MESSAGE
+// ===================================
 
-    return responseText ? JSON.parse(responseText) : null;
-  }
+function showMessage(message, type) {
 
-  // ==============================
-  // แสดงข้อความแจ้งเตือน
-  // ==============================
+    const box = document.getElementById("message");
 
-  function showMessage(text, type) {
-    const message = document.getElementById("message");
-
-    message.textContent = text;
-    message.className = `message ${type}`;
+    box.textContent = message;
+    box.className = "message " + type;
 
     window.scrollTo({
-      top: 0,
-      behavior: "smooth"
+        top: 0,
+        behavior: "smooth"
     });
-  }
 
-  // ==============================
-  // บันทึกข้อมูลการยืม
-  // ==============================
+}
 
-  document.getElementById("borrowForm")
-    .addEventListener("submit", async function(event) {
+function hideMessage() {
 
-      event.preventDefault();
+    const box = document.getElementById("message");
 
-      const item = document.getElementById("item").value.trim();
-      const borrower = document.getElementById("borrower").value.trim();
-      const saveBtn = document.getElementById("saveBtn");
+    box.textContent = "";
+    box.className = "message";
 
-      if (!item || !borrower) {
-        showMessage("กรุณากรอกข้อมูลให้ครบถ้วน", "error");
+}
+
+
+// ===================================
+// LOAD DATA
+// ===================================
+
+async function loadData() {
+
+    const area = document.getElementById("tableArea");
+
+    area.innerHTML =
+        '<div class="loading">กำลังโหลดข้อมูล...</div>';
+
+    try {
+
+        const response = await fetch(
+            `${API_URL}?select=*&order=id.desc`,
+            {
+                method: "GET",
+                headers: getHeaders()
+            }
+        );
+
+        if (!response.ok) {
+
+            const error = await response.text();
+
+            throw new Error(
+                `HTTP ${response.status}: ${error}`
+            );
+
+        }
+
+        const data = await response.json();
+
+        renderTable(data);
+
+    } catch (error) {
+
+        console.error("Load error:", error);
+
+        area.innerHTML = `
+            <div class="message error">
+                โหลดข้อมูลไม่สำเร็จ: ${escapeHTML(error.message)}
+            </div>
+        `;
+
+    }
+
+}
+
+
+// ===================================
+// RENDER TABLE
+// ===================================
+
+function renderTable(data) {
+
+    const area = document.getElementById("tableArea");
+
+    if (!data || data.length === 0) {
+
+        area.innerHTML = `
+            <div class="empty">
+                ยังไม่มีรายการยืมอุปกรณ์กีฬา
+            </div>
+        `;
+
         return;
-      }
 
-      saveBtn.disabled = true;
-      saveBtn.textContent = "กำลังบันทึก...";
+    }
 
-      try {
-        await apiRequest(API_URL, {
-          method: "POST",
-          headers: {
-            "Prefer": "return=representation"
-          },
-          body: JSON.stringify({
-            item: item,
-            borrower: borrower,
-            status: "ยืมอยู่"
-          })
+    let html = `
+        <div class="table-wrapper">
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>อุปกรณ์กีฬา</th>
+                    <th>ชื่อผู้ยืม</th>
+                    <th>วันที่ยืม</th>
+                    <th>สถานะ</th>
+                    <th>จัดการ</th>
+                </tr>
+            </thead>
+
+            <tbody>
+    `;
+
+    data.forEach(row => {
+
+        const returned = row.status === "คืนแล้ว";
+
+        const statusClass = returned
+            ? "status-returned"
+            : "status-borrowed";
+
+        const statusText = returned
+            ? "คืนแล้ว"
+            : "ยืมอยู่";
+
+        const date = row.created_at
+            ? new Date(row.created_at).toLocaleString("th-TH")
+            : "-";
+
+        html += `
+            <tr>
+
+                <td>${escapeHTML(row.id)}</td>
+
+                <td>${escapeHTML(row.item)}</td>
+
+                <td>${escapeHTML(row.borrower)}</td>
+
+                <td>${escapeHTML(date)}</td>
+
+                <td>
+                    <span class="status ${statusClass}">
+                        ${statusText}
+                    </span>
+                </td>
+
+                <td>
+
+                    <button
+                        class="${returned ? 'btn-borrow' : 'btn-return'}"
+                        onclick="updateStatus(${JSON.stringify(row.id)}, '${returned ? 'ยืมอยู่' : 'คืนแล้ว'}')"
+                    >
+                        ${returned ? '↩️ ยืมอีกครั้ง' : '✔️ คืนอุปกรณ์'}
+                    </button>
+
+                    <button
+                        class="btn-delete"
+                        onclick="deleteBorrow(${JSON.stringify(row.id)})"
+                    >
+                        🗑️ ลบ
+                    </button>
+
+                </td>
+
+            </tr>
+        `;
+
+    });
+
+    html += `
+            </tbody>
+        </table>
+        </div>
+    `;
+
+    area.innerHTML = html;
+
+}
+
+
+// ===================================
+// ESCAPE HTML
+// ===================================
+
+function escapeHTML(value) {
+
+    const div = document.createElement("div");
+
+    div.textContent = String(value ?? "-");
+
+    return div.innerHTML;
+
+}
+
+
+// ===================================
+// ADD BORROW
+// ===================================
+
+document.getElementById("borrowForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    hideMessage();
+
+    const item = document
+        .getElementById("item")
+        .value.trim();
+
+    const borrower = document
+        .getElementById("borrower")
+        .value.trim();
+
+    document.getElementById("itemError").textContent = "";
+    document.getElementById("borrowerError").textContent = "";
+
+    let valid = true;
+
+    if (!item) {
+
+        document.getElementById("itemError")
+        .textContent = "กรุณากรอกชื่ออุปกรณ์กีฬา";
+
+        valid = false;
+
+    }
+
+    if (!borrower) {
+
+        document.getElementById("borrowerError")
+        .textContent = "กรุณากรอกชื่อผู้ยืม";
+
+        valid = false;
+
+    }
+
+    if (!valid) return;
+
+    const saveBtn = document.getElementById("saveBtn");
+
+    saveBtn.disabled = true;
+    saveBtn.textContent = "กำลังบันทึก...";
+
+    try {
+
+        const response = await fetch(API_URL, {
+
+            method: "POST",
+
+            headers: getHeaders({
+                "Prefer": "return=representation"
+            }),
+
+            body: JSON.stringify({
+
+                item: item,
+                borrower: borrower,
+                status: "ยืมอยู่"
+
+            })
+
         });
 
-        showMessage("บันทึกข้อมูลการยืมสำเร็จ", "success");
+        if (!response.ok) {
+
+            const error = await response.text();
+
+            throw new Error(
+                `HTTP ${response.status}: ${error}`
+            );
+
+        }
 
         document.getElementById("borrowForm").reset();
 
-        await loadData();
-
-      } catch (error) {
-        console.error("Save error:", error);
-
         showMessage(
-          "บันทึกข้อมูลไม่สำเร็จ: " + error.message,
-          "error"
+            "บันทึกข้อมูลการยืมสำเร็จ!",
+            "success"
         );
 
-      } finally {
+        await loadData();
+
+    } catch (error) {
+
+        console.error("Insert error:", error);
+
+        showMessage(
+            "บันทึกข้อมูลไม่สำเร็จ: " + error.message,
+            "error"
+        );
+
+    } finally {
+
         saveBtn.disabled = false;
-        saveBtn.textContent = "บันทึกข้อมูลการยืม";
-      }
-    });ช
+        saveBtn.textContent = "💾 บันทึกข้อมูล";
 
-  // ==============================
-  // โหลดข้อมูลจากฐานข้อมูล
-  // ==============================
-
-  async function loadData() {
-    const table = document.getElementById("borrowTable");
-
-    table.innerHTML = `
-      <tr>
-        <td colspan="6">กำลังโหลดข้อมูล...</td>
-      </tr>
-    `;
-
-    try {
-      const data = await apiRequest(
-        `${API_URL}?select=id,item,borrower,status,created_at&order=created_at.desc`
-      );
-
-      renderTable(data || []);
-
-    } catch (error) {
-      console.error("Load error:", error);
-
-      table.innerHTML = `
-        <tr>
-          <td colspan="6" style="color:red;">
-            โหลดข้อมูลไม่สำเร็จ: ${escapeHTML(error.message)}
-          </td>
-        </tr>
-      `;
-    }
-  }
-
-  // ==============================
-  // แสดงข้อมูลในตาราง
-  // ==============================
-
-  function renderTable(data) {
-    const table = document.getElementById("borrowTable");
-
-    if (!data.length) {
-      table.innerHTML = `
-        <tr>
-          <td colspan="6" class="empty">
-            ยังไม่มีรายการยืมอุปกรณ์กีฬา
-          </td>
-        </tr>
-      `;
-      return;
     }
 
-    table.innerHTML = data.map((row, index) => {
-      const isReturned = row.status === "คืนแล้ว";
+});
 
-      const date = row.created_at
-        ? new Date(row.created_at).toLocaleString("th-TH")
-        : "-";
 
-      return `
-        <tr>
-          <td>${index + 1}</td>
+// ===================================
+// UPDATE STATUS
+// ===================================
 
-          <td>${escapeHTML(row.item)}</td>
+async function updateStatus(id, newStatus) {
 
-          <td>${escapeHTML(row.borrower)}</td>
+    if (!confirm(
+        `ต้องการเปลี่ยนสถานะเป็น "${newStatus}" หรือไม่?`
+    )) return;
 
-          <td>${escapeHTML(date)}</td>
-
-          <td>
-            <select
-              class="status-select"
-              onchange="updateStatus(${Number(row.id)}, this.value)"
-            >
-              <option value="ยืมอยู่" ${!isReturned ? "selected" : ""}>
-                ยืมอยู่
-              </option>
-
-              <option value="คืนแล้ว" ${isReturned ? "selected" : ""}>
-                คืนแล้ว
-              </option>
-            </select>
-
-            <div class="${isReturned ? "returned" : "borrowed"}">
-              ${isReturned ? "● คืนแล้ว" : "● ยืมอยู่"}
-            </div>
-          </td>
-
-          <td>
-            <button
-              class="delete-btn"
-              onclick="deleteRecord(${Number(row.id)})"
-            >
-              ลบ
-            </button>
-          </td>
-        </tr>
-      `;
-    }).join("");
-  }
-
-  // ==============================
-  // เปลี่ยนสถานะยืม / คืน
-  // ==============================
-
-  async function updateStatus(id, newStatus) {
     try {
-      await apiRequest(
-        `${API_URL}?id=eq.${encodeURIComponent(id)}`,
-        {
-          method: "PATCH",
-          headers: {
-            "Prefer": "return=representation"
-          },
-          body: JSON.stringify({
-            status: newStatus
-          })
+
+        const response = await fetch(
+            `${API_URL}?id=eq.${encodeURIComponent(id)}`,
+            {
+
+                method: "PATCH",
+
+                headers: getHeaders({
+                    "Prefer": "return=representation"
+                }),
+
+                body: JSON.stringify({
+                    status: newStatus
+                })
+
+            }
+        );
+
+        if (!response.ok) {
+
+            const error = await response.text();
+
+            throw new Error(
+                `HTTP ${response.status}: ${error}`
+            );
+
         }
-      );
 
-      showMessage("เปลี่ยนสถานะสำเร็จ", "success");
+        showMessage(
+            "เปลี่ยนสถานะสำเร็จ!",
+            "success"
+        );
 
-      await loadData();
+        await loadData();
 
     } catch (error) {
-      console.error("Update error:", error);
 
-      showMessage(
-        "เปลี่ยนสถานะไม่สำเร็จ: " + error.message,
-        "error"
-      );
+        console.error("Update error:", error);
 
-      await loadData();
+        showMessage(
+            "เปลี่ยนสถานะไม่สำเร็จ: " + error.message,
+            "error"
+        );
+
     }
-  }
 
-  // ==============================
-  // ลบรายการ
-  // ==============================
+}
 
-  async function deleteRecord(id) {
-    const confirmed = confirm(
-      "คุณต้องการลบรายการยืมนี้ใช่หรือไม่?"
-    );
 
-    if (!confirmed) return;
+// ===================================
+// DELETE BORROW
+// ===================================
+
+async function deleteBorrow(id) {
+
+    if (!confirm(
+        "คุณต้องการลบรายการยืมนี้ใช่หรือไม่?"
+    )) return;
 
     try {
-      await apiRequest(
-        `${API_URL}?id=eq.${encodeURIComponent(id)}`,
-        {
-          method: "DELETE",
-          headers: {
-            "Prefer": "return=minimal"
-          }
+
+        const response = await fetch(
+            `${API_URL}?id=eq.${encodeURIComponent(id)}`,
+            {
+
+                method: "DELETE",
+
+                headers: getHeaders({
+                    "Prefer": "return=minimal"
+                })
+
+            }
+        );
+
+        if (!response.ok) {
+
+            const error = await response.text();
+
+            throw new Error(
+                `HTTP ${response.status}: ${error}`
+            );
+
         }
-      );
 
-      showMessage("ลบรายการสำเร็จ", "success");
+        showMessage(
+            "ลบรายการสำเร็จ!",
+            "success"
+        );
 
-      await loadData();
+        await loadData();
 
     } catch (error) {
-      console.error("Delete error:", error);
 
-      showMessage(
-        "ลบรายการไม่สำเร็จ: " + error.message,
-        "error"
-      );
+        console.error("Delete error:", error);
+
+        showMessage(
+            "ลบรายการไม่สำเร็จ: " + error.message,
+            "error"
+        );
+
     }
-  }
 
-  // ==============================
-  // ป้องกัน HTML แปลกปลอมในข้อมูล
-  // ==============================
+}
 
-  function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, function(char) {
-      return {
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-      }[char];
-    });
-  }
 
-  // ==============================
-  // เริ่มต้นโหลดข้อมูล
-  // ==============================
+// ===================================
+// START APPLICATION
+// ===================================
 
-  loadData();
+loadData();
 
 </script>
 
